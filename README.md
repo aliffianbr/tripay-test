@@ -1,58 +1,141 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TriPay e-Commerce Technical Test
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi e-commerce sederhana untuk kebutuhan Technical Test TriPay dengan integrasi payment gateway sandbox.
 
-## About Laravel
+## Pengembang
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Nama:** [Isi Nama Anda]
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** Laravel 13 (PHP 8.3+)
+- **Frontend:** Vue 3 + Inertia.js
+- **Styling:** Tailwind CSS 4
+- **Database:** MySQL
+- **Payment Gateway:** TriPay Sandbox API
 
-## Learning Laravel
+## Fitur
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Katalog produk untuk pembeli
+- Checkout dengan pemilihan metode pembayaran TriPay
+- CRUD produk (admin)
+- Daftar invoice / log transaksi
+- Dashboard layout dengan switcher mode Pembeli / Admin
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Persyaratan
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP >= 8.3
+- Composer
+- Node.js >= 18
+- MySQL >= 8
+- Akun TriPay Sandbox ([tripay.co.id](https://tripay.co.id))
 
-## Agentic Development
+## Instalasi Lokal
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone & install dependencies
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Konfigurasi environment
 
-## Contributing
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Edit file `.env` dan sesuaikan konfigurasi database MySQL:
 
-## Code of Conduct
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tripay_test
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Tambahkan kredensial TriPay Sandbox:
 
-## Security Vulnerabilities
+```env
+TRIPAY_API_KEY=your_api_key
+TRIPAY_PRIVATE_KEY=your_private_key
+TRIPAY_MERCHANT_CODE=your_merchant_code
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 3. Buat database & jalankan migration
+
+Buat database MySQL bernama `tripay_test`, lalu jalankan:
+
+```bash
+php artisan migrate --seed
+```
+
+Perintah di atas akan membuat tabel dan mengisi 5 data produk dummy.
+
+### 4. Jalankan aplikasi
+
+Terminal 1 — Laravel server:
+
+```bash
+php artisan serve
+```
+
+Terminal 2 — Vite dev server:
+
+```bash
+npm run dev
+```
+
+Buka browser: [http://localhost:8000](http://localhost:8000)
+
+## Struktur Route
+
+| Route | Keterangan |
+|-------|------------|
+| `/` | Katalog toko (pembeli) |
+| `/invoices` | Invoice saya (pembeli) |
+| `/admin/products` | CRUD produk (admin) |
+| `/admin/invoices` | Log invoice (admin) |
+
+## Struktur Penting
+
+```
+app/
+├── Http/Controllers/
+│   ├── ProductController.php
+│   ├── ShopController.php
+│   └── InvoiceController.php
+├── Models/
+│   ├── Product.php
+│   └── Invoice.php
+└── Services/
+    └── TripayService.php
+
+resources/js/
+├── Layouts/DashboardLayout.vue
+├── Components/Modal.vue
+└── pages/
+    ├── Shop/Index.vue
+    ├── Products/Index.vue
+    └── Invoices/Index.vue
+```
+
+## TriPay Integration
+
+Service `TripayService` menangani:
+
+- `GET /merchant/payment-channel` — daftar metode pembayaran
+- `POST /transaction/create` — buat transaksi baru
+
+Signature HMAC-SHA256:
+
+```php
+hash_hmac('sha256', $merchant_code . $merchant_ref . $amount, $private_key);
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
