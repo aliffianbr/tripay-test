@@ -22,7 +22,8 @@ class TripayService
 
     public function getPaymentChannels(): array
     {
-        $response = Http::withHeaders($this->headers())
+        $response = Http::withoutVerifying()
+            ->withHeaders($this->headers())
             ->get("{$this->baseUrl}/merchant/payment-channel");
 
         if (! $response->successful()) {
@@ -44,7 +45,8 @@ class TripayService
         $amount = $product->price;
         $signature = $this->generateSignature($merchantRef, $amount);
 
-        $response = Http::withHeaders($this->headers())
+        $response = Http::withoutVerifying()
+            ->withHeaders($this->headers())
             ->post("{$this->baseUrl}/transaction/create", [
                 'method' => $paymentMethod,
                 'merchant_ref' => $merchantRef,
