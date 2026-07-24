@@ -72,6 +72,21 @@ class TripayService
         return $response->json() ?? [];
     }
 
+    public function getDetailTransaction(string $reference): array
+    {
+        $response = Http::withoutVerifying()
+            ->withHeaders($this->headers())
+            ->get("{$this->baseUrl}/transaction/detail", [
+                'reference' => $reference,
+            ]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Gagal mengambil detail transaksi TriPay.');
+        }
+
+        return $response->json() ?? [];
+    }
+
     public function generateSignature(string $merchantRef, int $amount): string
     {
         return hash_hmac(

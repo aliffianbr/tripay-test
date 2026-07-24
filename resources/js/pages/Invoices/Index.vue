@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import { router } from '@inertiajs/vue3';
 import DashboardLayout from '@/Layouts/DashboardLayout.vue';
 import Modal from '@/Components/Modal.vue';
 
@@ -16,6 +17,7 @@ defineProps({
 
 const showRawModal = ref(false);
 const selectedInvoice = ref(null);
+const checkingReference = ref(null);
 
 const formatPrice = (price) =>
     new Intl.NumberFormat('id-ID', {
@@ -64,6 +66,17 @@ const closeRawModal = () => {
     showRawModal.value = false;
     selectedInvoice.value = null;
 };
+
+const checkStatus = (invoice) => {
+    checkingReference.value = invoice.tripay_reference;
+
+    router.post(`/invoices/${invoice.tripay_reference}/check-status`, {}, {
+        preserveScroll: true,
+        onFinish: () => {
+            checkingReference.value = null;
+        },
+    });
+};
 </script>
 
 <template>
@@ -108,6 +121,14 @@ const closeRawModal = () => {
                         </td>
                         <td class="px-4 py-3 text-right">
                             <div class="inline-flex gap-2">
+                                <button
+                                    type="button"
+                                    class="rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                    :disabled="checkingReference === invoice.tripay_reference"
+                                    @click="checkStatus(invoice)"
+                                >
+                                    {{ checkingReference === invoice.tripay_reference ? 'Mengecek...' : 'Cek Status' }}
+                                </button>
                                 <a
                                     v-if="getCheckoutUrl(invoice)"
                                     :href="getCheckoutUrl(invoice)"

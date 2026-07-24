@@ -10,6 +10,7 @@ Route::get('/checkout/{product}', [ShopController::class, 'checkoutData'])->name
 Route::post('/checkout/{product}', [ShopController::class, 'store'])->name('shop.checkout');
 
 Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+Route::post('/invoices/{reference}/check-status', [InvoiceController::class, 'checkStatus'])->name('invoices.check-status');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
