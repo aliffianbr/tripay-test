@@ -4,7 +4,7 @@ Aplikasi e-commerce sederhana untuk kebutuhan Technical Test TriPay dengan integ
 
 ## Pengembang
 
-**Nama:** [Isi Nama Anda]
+**Nama:** Aliffian Akbar Hariyanto
 
 ## Tech Stack
 

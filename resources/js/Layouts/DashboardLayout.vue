@@ -1,8 +1,8 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 
-const props = defineProps({
+defineProps({
     title: {
         type: String,
         default: 'TriPay e-Commerce',
@@ -10,11 +10,10 @@ const props = defineProps({
 });
 
 const page = usePage();
-const mode = ref(localStorage.getItem('app_mode') || 'buyer');
 
-watch(mode, (value) => {
-    localStorage.setItem('app_mode', value);
-});
+const currentPath = computed(() => page.url.split('?')[0]);
+
+const isAdminMode = computed(() => currentPath.value.startsWith('/admin'));
 
 const buyerMenus = [
     { label: 'Katalog Toko', href: '/', routeName: 'shop.index' },
@@ -26,10 +25,10 @@ const adminMenus = [
     { label: 'Log Invoice', href: '/admin/invoices', routeName: 'admin.invoices.index' },
 ];
 
-const activeMenus = computed(() => (mode.value === 'admin' ? adminMenus : buyerMenus));
+const activeMenus = computed(() => (isAdminMode.value ? adminMenus : buyerMenus));
 
 const isActive = (href) => {
-    const current = page.url.split('?')[0];
+    const current = currentPath.value;
 
     if (href === '/') {
         return current === '/';
@@ -50,7 +49,7 @@ const isActive = (href) => {
 
                 <nav class="flex-1 space-y-1 px-3 py-4">
                     <p class="px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                        {{ mode === 'admin' ? 'Mode Admin' : 'Mode Pembeli' }}
+                        {{ isAdminMode ? 'Mode Admin' : 'Mode Pembeli' }}
                     </p>
 
                     <Link
@@ -69,26 +68,24 @@ const isActive = (href) => {
                 <div class="border-t border-slate-200 p-4">
                     <p class="mb-2 text-xs font-medium text-slate-500">Switch Mode</p>
                     <div class="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
-                        <button
-                            type="button"
-                            class="rounded-md px-3 py-2 text-xs font-semibold transition"
-                            :class="mode === 'buyer'
+                        <Link
+                            href="/"
+                            class="rounded-md px-3 py-2 text-center text-xs font-semibold transition"
+                            :class="!isAdminMode
                                 ? 'bg-white text-indigo-700 shadow-sm'
                                 : 'text-slate-600 hover:text-slate-900'"
-                            @click="mode = 'buyer'"
                         >
                             Pembeli
-                        </button>
-                        <button
-                            type="button"
-                            class="rounded-md px-3 py-2 text-xs font-semibold transition"
-                            :class="mode === 'admin'
+                        </Link>
+                        <Link
+                            href="/admin/products"
+                            class="rounded-md px-3 py-2 text-center text-xs font-semibold transition"
+                            :class="isAdminMode
                                 ? 'bg-white text-indigo-700 shadow-sm'
                                 : 'text-slate-600 hover:text-slate-900'"
-                            @click="mode = 'admin'"
                         >
                             Admin
-                        </button>
+                        </Link>
                     </div>
                 </div>
             </aside>

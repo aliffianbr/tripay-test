@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Product;
 use App\Services\TripayService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ShopController extends Controller
 {
@@ -44,7 +44,7 @@ class ShopController extends Controller
         ]);
     }
 
-    public function store(Request $request, Product $product): RedirectResponse
+    public function store(Request $request, Product $product): SymfonyResponse
     {
         $validated = $request->validate([
             'payment_method' => ['required', 'string'],
